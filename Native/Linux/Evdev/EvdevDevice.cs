@@ -1,6 +1,6 @@
 namespace PenDragScroll.Native.Linux.Evdev;
 
-internal sealed class EvdevDevice : IDisposable
+internal sealed class EvdevDevice : IEventDevice
 {
     private nint _device;
     private nint _uinputDevice;

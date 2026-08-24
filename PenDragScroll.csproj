@@ -4,6 +4,11 @@
     <EnableDynamicLoading>true</EnableDynamicLoading>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <PathMap>$(MSBuildProjectDirectory)=/_/PenDragScrollPlugin</PathMap>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
     <AssemblyName>PenDragScroll</AssemblyName>
     <RootNamespace>PenDragScroll</RootNamespace>
     <Authors>Justin</Authors>
@@ -19,6 +24,10 @@
 
   <ItemGroup>
     <PackageReference Include="OpenTabletDriver.Plugin" Version="0.6.6.2" ExcludeAssets="runtime" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Remove="SpikeTests/**/*.cs" />
   </ItemGroup>
 
   <ItemGroup>

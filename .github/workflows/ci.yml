@@ -24,10 +24,13 @@ jobs:
           dotnet-version: 8.0.x
 
       - name: Restore
-        run: dotnet restore PenDragScroll.csproj
+        run: dotnet restore SpikeTests/PenDragScroll.SpikeTests.csproj
 
       - name: Build
         run: dotnet build PenDragScroll.csproj -c Release --no-restore
+
+      - name: Test
+        run: dotnet run --project SpikeTests/PenDragScroll.SpikeTests.csproj -c Release --no-restore
 
       - name: Prepare artifact
         shell: bash

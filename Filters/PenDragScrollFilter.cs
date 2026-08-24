@@ -12,12 +12,21 @@ namespace PenDragScroll.Filters;
 [SupportedPlatform(PluginPlatform.Linux | PluginPlatform.Windows)]
 public sealed class PenDragScrollFilter : IPositionedPipelineElement<IDeviceReport>, IDisposable
 {
-    private readonly IMouseWheel _wheel = MouseWheelFactory.Create();
+    private readonly IMouseWheel _wheel;
     private bool _scrolling;
     private Vector2 _anchorPosition;
     private Vector2 _lastPosition;
     private float _verticalAccumulator;
     private float _horizontalAccumulator;
+
+    public PenDragScrollFilter() : this(MouseWheelFactory.Create())
+    {
+    }
+
+    internal PenDragScrollFilter(IMouseWheel wheel)
+    {
+        _wheel = wheel;
+    }
 
     public event Action<IDeviceReport>? Emit;
 
@@ -29,6 +38,10 @@ public sealed class PenDragScrollFilter : IPositionedPipelineElement<IDeviceRepo
     [Property("Anchor Cursor"), DefaultPropertyValue(true),
      ToolTip("Pen Drag Scroll:\n\nWhen enabled, the cursor is held in place while the drag-scroll modifier is active.")]
     public bool AnchorCursor { get; set; } = true;
+
+    [Property("Relative Input"), DefaultPropertyValue(false),
+     ToolTip("Pen Drag Scroll:\n\nEnable when OpenTabletDriver uses Relative Mode so movement reports are treated as deltas.")]
+    public bool RelativeInput { get; set; }
 
     [Property("Vertical Units Per Pixel"), DefaultPropertyValue(30f), Unit("u/px"),
      ToolTip("Pen Drag Scroll:\n\nHow much vertical high-resolution scroll to emit for each pixel of pen movement.\n120 units is roughly one traditional wheel tick on Linux/Windows.")]
@@ -64,6 +77,7 @@ public sealed class PenDragScrollFilter : IPositionedPipelineElement<IDeviceRepo
             return;
         }
 
+        Vector2 delta;
         if (!_scrolling)
         {
             _scrolling = true;
@@ -71,13 +85,16 @@ public sealed class PenDragScrollFilter : IPositionedPipelineElement<IDeviceRepo
             _lastPosition = report.Position;
             _verticalAccumulator = 0;
             _horizontalAccumulator = 0;
+            delta = Vector2.Zero;
+        }
+        else
+        {
+            delta = ScrollMotion.GetDelta(report.Position, _lastPosition, RelativeInput);
+            _lastPosition = report.Position;
         }
 
-        var delta = report.Position - _lastPosition;
-        _lastPosition = report.Position;
-
         if (AnchorCursor)
-            report.Position = _anchorPosition;
+            report.Position = ScrollMotion.GetAnchoredPosition(_anchorPosition, RelativeInput);
 
         // Default mapping: moving pen down/right scrolls down/right.
         float verticalDelta = -delta.Y * VerticalUnitsPerPixel;
