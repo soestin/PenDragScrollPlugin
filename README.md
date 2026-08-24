@@ -85,6 +85,7 @@ Then restart OpenTabletDriver.
   "Path": "PenDragScroll.Filters.PenDragScrollFilter",
   "Settings": [
     { "Property": "AnchorCursor", "Value": true },
+    { "Property": "RelativeInput", "Value": false },
     { "Property": "VerticalUnitsPerPixel", "Value": 30.0 },
     { "Property": "HorizontalUnitsPerPixel", "Value": 0.0 },
     { "Property": "InvertVertical", "Value": false },
@@ -121,6 +122,10 @@ If scrolling feels reversed:
 ### Cursor behavior
 - `AnchorCursor = true`: keep cursor fixed while scrolling
 - `AnchorCursor = false`: allow cursor to move while also scrolling
+
+### OTD output mode
+- `RelativeInput = true`: use with OTD Relative Mode
+- `RelativeInput = false`: use with OTD Artist Mode
 
 ## Platform notes
 - **Linux**: uses evdev/uinput high-resolution wheel events
